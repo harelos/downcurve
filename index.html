@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1117">
+<title>Downcurve — Caffeine & Sleep</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D1117;--p1:#141B24;--p2:#1B2430;--line:#28323F;--ink:#EDF2F7;--mut:#8B98A8;--dim:#5A6675;--acc:#F97316;--ok:#4FB477}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh;min-height:100dvh}
+.wrap{max-width:440px;margin:0 auto;padding:24px 20px 44px}
+.mono{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+h1{font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.08}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:18px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn-acc{background:var(--acc);color:#0D1117}
+.odo{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums;font-size:52px;font-weight:700;color:var(--acc);letter-spacing:-.03em;line-height:1}
+.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.chip{padding:12px 6px;background:var(--p2);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:center}
+.chip:active{border-color:var(--acc)}
+.chip b{display:block;font-size:13px}
+.chip span{font-family:'Space Mono',monospace;font-size:10px;color:var(--dim)}
+.curve{display:flex;align-items:flex-end;gap:2px;height:80px;margin-top:12px}
+.cb{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px;opacity:.9}
+.cb.past{opacity:.3}
+.cb.safe{background:var(--ok)}
+.log{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.log:last-child{border:none}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--p2);border:1px solid var(--acc);color:var(--acc);padding:10px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;z-index:200}
+.hidden{display:none!important}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:15px;outline:none}
+label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weight:500}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
+.stat b{font-family:'Space Mono',monospace;font-size:19px;display:block}
+.stat span{font-size:9px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;font-family:'Space Mono',monospace}
+.gopro{background:none;border:1px solid var(--acc);color:var(--acc);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;padding:5px 10px;border-radius:20px;cursor:pointer}
+.lock{font-size:10px;color:var(--acc);font-family:'Space Mono',monospace}
+.togrow{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+</style>
+<link rel="manifest" href="manifest.json">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</head>
+<body>
+<div class="wrap">
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+  <div class="eyebrow">DOWNCURVE</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="gopro hidden" id="goPro" onclick="Billing.openPaywall('header')">GO PRO</button>
+    <button onclick="toggleSettings()" style="background:none;border:none;color:var(--acc);font-size:12px;cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:.08em">SETTINGS</button>
+  </div>
+</div>
+<h1 style="margin:8px 0 14px">In your system<br><span style="color:var(--acc)">right now.</span></h1>
+
+<!-- SETTINGS -->
+<div class="card hidden" id="settings" style="margin-bottom:12px">
+  <div class="eyebrow" style="color:var(--dim);display:flex;justify-content:space-between">YOUR METABOLISM <span class="lock" id="hl-lock">PRO</span></div>
+  <p style="font-size:12.5px;color:var(--mut);line-height:1.5;margin:6px 0">Average is 5h, but the real range is huge: oral contraceptives ≈ +50%, pregnancy ≈ 2×, slow metabolizers up to 9h+. Generic curves are wrong by hours.</p>
+  <select id="hl" onchange="setHL(this.value)">
+    <option value="3.5">3.5h — fast metabolizer</option>
+    <option value="5" selected>5h — average adult</option>
+    <option value="7.5">7.5h — slow / on oral contraceptives</option>
+    <option value="10">10h — pregnancy / very slow</option>
+  </select>
+  <label>Bedtime</label>
+  <input type="time" id="bed" value="23:00" onchange="setBed(this.value)">
+  <div class="togrow">
+    <div><b style="font-size:13px">Last-cup cutoff reminder</b><div style="font-size:11px;color:var(--mut)">Ping me when it's my cutoff time <span class="lock" id="rem-lock">PRO</span></div></div>
+    <input type="checkbox" id="remind" style="width:auto" onchange="toggleRemind(this.checked)">
+  </div>
+</div>
+
+<div class="card" style="text-align:center">
+  <div class="eyebrow" style="color:var(--mut)">ACTIVE CAFFEINE</div>
+  <div class="odo" style="margin-top:8px" id="current">0<span style="font-size:22px;color:var(--mut)">mg</span></div>
+  <div class="mono" style="font-size:12px;margin-top:8px" id="bedline"></div>
+</div>
+
+<div class="card" style="margin-top:10px">
+  <div class="eyebrow" style="color:var(--dim)">TODAY'S CURVE · MIDNIGHT TO MIDNIGHT</div>
+  <div class="curve" id="curve"></div>
+  <div style="display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:9px;color:var(--dim);margin-top:4px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+</div>
+
+<div class="card" style="margin-top:10px">
+  <div class="eyebrow" style="color:var(--dim)">LOG A DRINK — TAP ONE</div>
+  <div class="chips">
+    <div class="chip" onclick="logDrink('Espresso',63)"><b>Espresso</b><span>63mg</span></div>
+    <div class="chip" onclick="logDrink('Coffee',95)"><b>Coffee</b><span>95mg</span></div>
+    <div class="chip" onclick="logDrink('Cold brew',200)"><b>Cold brew</b><span>200mg</span></div>
+    <div class="chip" onclick="logDrink('Black tea',47)"><b>Black tea</b><span>47mg</span></div>
+    <div class="chip" onclick="logDrink('Green tea',28)"><b>Green tea</b><span>28mg</span></div>
+    <div class="chip" onclick="logDrink('Matcha',70)"><b>Matcha</b><span>70mg</span></div>
+    <div class="chip" onclick="logDrink('Energy drink',160)"><b>Energy</b><span>160mg</span></div>
+    <div class="chip" onclick="logDrink('Cola',34)"><b>Cola</b><span>34mg</span></div>
+    <div class="chip" onclick="customDrink()"><b>Custom</b><span>any mg</span></div>
+  </div>
+</div>
+
+<div class="row2" style="margin-top:10px">
+  <div class="stat"><b style="color:var(--acc)" id="st-total">0mg</b><span>consumed today</span></div>
+  <div class="stat"><b style="color:var(--ok)" id="st-cutoff">—</b><span>last-cup cutoff</span></div>
+</div>
+
+<div class="card hidden" style="margin-top:10px" id="logcard">
+  <div class="eyebrow" style="color:var(--dim);margin-bottom:2px">TODAY'S DRINKS</div>
+  <div id="loglist"></div>
+</div>
+
+<p style="color:var(--dim);font-size:11px;margin-top:16px;text-align:center;line-height:1.5">Estimates based on published half-life ranges. Informational only, not medical advice.</p>
+
+</div>
+<script>
+const store={m:{},get(k,d){try{const v=localStorage.getItem('dc_'+k);return v!==null?JSON.parse(v):d}catch(e){return k in this.m?this.m[k]:d}},set(k,v){try{localStorage.setItem('dc_'+k,JSON.stringify(v))}catch(e){this.m[k]=v}}};
+let drinks=store.get('drinks',[]),halflife=store.get('halflife',5),bedtime=store.get('bedtime','23:00'),remind=store.get('remind',false);
+const SAFE=50;
+function isPro(){return window.Billing?Billing.isPro():false}
+function effHL(){return isPro()?halflife:5}   // free tier locked to generic 5h
+function init(){document.getElementById('bed').value=bedtime;syncPro();render();setInterval(render,60000)}
+function syncPro(){
+  const pro=isPro();
+  document.getElementById('goPro').classList.toggle('hidden',pro);
+  document.getElementById('hl-lock').classList.toggle('hidden',pro);
+  document.getElementById('rem-lock').classList.toggle('hidden',pro);
+  const sel=document.getElementById('hl');sel.value=String(pro?halflife:5);sel.disabled=!pro;sel.style.opacity=pro?1:.55;
+  document.getElementById('remind').checked=pro&&remind;
+}
+function toggleSettings(){document.getElementById('settings').classList.toggle('hidden')}
+function setHL(v){if(!isPro()){Billing.openPaywall('metabolism');document.getElementById('hl').value='5';return}halflife=parseFloat(v);store.set('halflife',halflife);render()}
+function setBed(v){bedtime=v;store.set('bedtime',bedtime);render()}
+function toggleRemind(on){if(!isPro()){document.getElementById('remind').checked=false;Billing.openPaywall('reminder');return}remind=on;store.set('remind',on);if(on&&'Notification'in window)Notification.requestPermission();toast(on?'CUTOFF REMINDER ON':'REMINDER OFF')}
+function levelAt(ts){const hl=effHL();return drinks.reduce((s,d)=>{const h=(ts-d.t)/3600000;return h<0?s:s+d.mg*Math.pow(0.5,h/hl)},0)}
+function logDrink(name,mg){drinks.push({name,mg,t:Date.now()});drinks=drinks.filter(d=>Date.now()-d.t<48*3600000);store.set('drinks',drinks);render();toast('+'+mg+'mg · '+name.toUpperCase())}
+function customDrink(){const mg=parseInt(prompt('Caffeine (mg):'));if(mg&&mg>0)logDrink('Custom',mg)}
+function render(){
+  const now=Date.now();
+  document.getElementById('current').innerHTML=Math.round(levelAt(now))+'<span style="font-size:22px;color:var(--mut)">mg</span>';
+  const [bh,bm]=bedtime.split(':').map(Number);const bed=new Date();bed.setHours(bh,bm,0,0);if(bed.getTime()<now)bed.setDate(bed.getDate()+1);
+  const atBed=Math.round(levelAt(bed.getTime()));
+  const bl=document.getElementById('bedline');
+  bl.textContent='AT BEDTIME ('+bedtime+'): '+atBed+'mg '+(atBed<=SAFE?'· SLEEP-SAFE ✓':'· MAY DISRUPT SLEEP');
+  bl.style.color=atBed<=SAFE?'var(--ok)':'var(--acc)';
+  const c=document.getElementById('curve');c.innerHTML='';const dayStart=new Date();dayStart.setHours(0,0,0,0);let maxV=100;const vals=[];
+  for(let i=0;i<48;i++){const ts=dayStart.getTime()+i*1800000;const v=levelAt(ts);vals.push({ts,v});if(v>maxV)maxV=v}
+  vals.forEach(({ts,v})=>{const b=document.createElement('div');b.className='cb';b.style.height=Math.max(1,(v/maxV)*100)+'%';if(ts<now-1800000)b.classList.add('past');if(v<=SAFE&&v>0)b.classList.add('safe');c.appendChild(b)});
+  const todayKey=new Date().toISOString().slice(0,10);
+  const total=drinks.filter(d=>new Date(d.t).toISOString().slice(0,10)===todayKey).reduce((a,d)=>a+d.mg,0);
+  document.getElementById('st-total').textContent=total+'mg';
+  const room=SAFE-levelAt(bed.getTime());const cut=document.getElementById('st-cutoff');
+  if(room>=95)cut.textContent='anytime';else if(room<=0)cut.textContent='already past';
+  else{const hrs=effHL()*Math.log2(95/room);const ct=new Date(bed.getTime()-hrs*3600000);cut.textContent=ct.getTime()<now?'already past':ct.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+  const lc=document.getElementById('logcard');const todays=drinks.filter(d=>new Date(d.t).toISOString().slice(0,10)===todayKey).slice().reverse();
+  if(todays.length){lc.classList.remove('hidden');document.getElementById('loglist').innerHTML=todays.map(d=>`<div class="log"><span>${d.name}</span><span class="mono" style="color:var(--mut)">${d.mg}mg · ${new Date(d.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></div>`).join('')}else lc.classList.add('hidden');
+}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
+document.addEventListener('downcurve-pro-changed',()=>{syncPro();render()});
+init();
+</script>
+<script src="billing.js"></script>
+</body>
+</html>

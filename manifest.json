@@ -1,0 +1,11 @@
+{
+  "name": "Downcurve — Caffeine & Sleep",
+  "short_name": "Downcurve",
+  "description": "See your caffeine curve fall through the day. Know your last cup for sleep-safe nights. No account, no ads, offline.",
+  "start_url": "./","scope": "./","display": "standalone","orientation": "portrait",
+  "background_color": "#0D1117","theme_color": "#0D1117","categories": ["health","lifestyle"],
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
