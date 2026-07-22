@@ -1,6 +1,6 @@
 {
-  "name": "Downcurve — Caffeine & Sleep",
-  "short_name": "Downcurve",
+  "name": "Halflife — Caffeine & Sleep",
+  "short_name": "Halflife",
   "description": "See your caffeine curve fall through the day. Know your last cup for sleep-safe nights. No account, no ads, offline.",
   "start_url": "./","scope": "./","display": "standalone","orientation": "portrait",
   "background_color": "#0D1117","theme_color": "#0D1117","categories": ["health","lifestyle"],
