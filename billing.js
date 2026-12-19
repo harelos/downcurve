@@ -25,11 +25,11 @@ function ack(sku,token){if(!KIT.ackUrl||!token)return;try{fetch(KIT.ackUrl,{meth
 async function buy(key){if(!key){toast('Not available on Google Play yet.');return}if(!ready||typeof window.PaymentRequest!=='function'){toast('Purchases open in the installed app from Google Play.');return}try{track('checkout_started',{sku:key});const req=new PaymentRequest([{supportedMethods:BILLING,data:{sku:key}}],{total:{label:CFG.app,amount:{currency:'USD',value:'0'}}});const resp=await req.show();const token=resp.details&&resp.details.token;await resp.complete('success');ack(key,token);track('purchase_completed',{sku:key});write({pro:CFG.grants[key]==='pro'||ent.pro});closePaywall();toast('Unlocked ✓')}catch(e){if(e&&(e.name==='AbortError'||/cancel/i.test(e.message||'')))return;toast('Could not start checkout.')}}
 async function restore(){if(!ready){toast('Open the installed app to restore.');return}toast('Restoring…');await refreshOwned();toast(ent.pro?'Restored ✓':'No purchases found')}
 function perMonth(p){if(p.per!=='/yr')return '';const n=parseFloat((p.price||'').replace(/[^0-9.]/g,''));if(!n)return '';const sym=(p.price||'').replace(/[0-9.,\s]/g,'')||'$';return 'just '+sym+(n/12).toFixed(2)+'/mo, billed yearly'}
-function openPaywall(trigger){if(ent.pro){toast("You're Pro ✓");return}
+function openPaywall(trigger,copy){if(ent.pro){toast("You're Pro ✓");return}const T=(copy&&copy.title)||CFG.title,SUB=(copy&&copy.sub)||CFG.sub;
 track('paywall_viewed',{trigger:String(trigger||'unknown')});
 let ov=document.getElementById('pwOv');if(!ov){ov=document.createElement('div');ov.id='pwOv';ov.className='pw-ov';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)closePaywall()})}
 ov.innerHTML='<div class="pw-sheet" role="dialog" aria-modal="true"><button class="pw-x" aria-label="Close" onclick="Billing.closePaywall()">×</button>'+
-'<div class="pw-t">'+CFG.title+'</div><div class="pw-sub">'+CFG.sub+'</div>'+
+'<div class="pw-t">'+T+'</div><div class="pw-sub">'+SUB+'</div>'+
 '<ul class="pw-b">'+CFG.benefits.map(b=>'<li>'+b+'</li>').join('')+'</ul>'+
 '<div class="pw-trust">No account. No ads. Everything stays on your phone.</div>'+
 '<div class="pw-plans" id="pwPlans"></div>'+
@@ -67,7 +67,7 @@ const css='.pw-ov{position:fixed;inset:0;z-index:400;background:rgba(5,4,3,.74);
 '.pw-restore{display:block;min-height:44px;min-width:160px;margin:6px auto 0;background:none;border:none;color:'+CFG.mut+';font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;font-family:inherit}';
 function toast(m){try{if(typeof window.toast==='function'){window.toast(String(m).toUpperCase());return}}catch{}const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:500;background:'+CFG.p1+';border:1px solid '+CFG.accent+';color:'+CFG.accent+';font-size:14px;padding:10px 16px;border-radius:999px;font-family:inherit';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)}
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-window.Billing={isPro:()=>!!ent.pro,openPaywall,closePaywall,restore,requirePro(t){if(ent.pro)return true;openPaywall(t);return false},sellable:()=>sellable?[...sellable]:null,_sel(k){selected=k;renderPlans()},_buy(){buy(selected)}};
+window.Billing={isPro:()=>!!ent.pro,openPaywall,closePaywall,restore,requirePro(t,copy){if(ent.pro)return true;openPaywall(t,copy);return false},sellable:()=>sellable?[...sellable]:null,_sel(k){selected=k;renderPlans()},_buy(){buy(selected)}};
 document.dispatchEvent(new CustomEvent(CFG.event,{detail:ent}));
 init();
 })();
