@@ -12,7 +12,7 @@
 body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh;min-height:100dvh}
 .wrap{max-width:440px;margin:0 auto;padding:24px 20px 44px}
 .mono{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums}
-.eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.eyebrow{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 h1{font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.08}
 .card{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:18px}
 .btn{display:block;width:100%;padding:14px;border:none;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer}
@@ -23,26 +23,35 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.08}
 .chip{padding:12px 6px;background:var(--p2);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:center}
 .chip:active{border-color:var(--acc)}
 .chip b{display:block;font-size:13px}
-.chip span{font-family:'Space Mono',monospace;font-size:10px;color:var(--dim)}
+.chip span{font-family:'Space Mono',monospace;font-size:13px;color:var(--dim)}
 .curve{display:flex;align-items:flex-end;gap:2px;height:80px;margin-top:12px}
 .cb{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px;opacity:.9}
 .cb.past{opacity:.3}
 .cb.safe{background:var(--ok)}
 .log{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .log:last-child{border:none}
-.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--p2);border:1px solid var(--acc);color:var(--acc);padding:10px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;z-index:200}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--p2);border:1px solid var(--acc);color:var(--acc);padding:10px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;z-index:200}
 .hidden{display:none!important}
 input,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:15px;outline:none}
-label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weight:500}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:500}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
 .stat b{font-family:'Space Mono',monospace;font-size:19px;display:block}
-.stat span{font-size:9px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;font-family:'Space Mono',monospace}
-.gopro{background:none;border:1px solid var(--acc);color:var(--acc);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;padding:5px 10px;border-radius:20px;cursor:pointer}
-.lock{font-size:10px;color:var(--acc);font-family:'Space Mono',monospace}
+.stat span{font-size:13px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;font-family:'Space Mono',monospace}
+.gopro{background:none;border:1px solid var(--acc);color:var(--acc);font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.08em;padding:5px 10px;border-radius:20px;cursor:pointer}
+.lock{font-size:13px;color:var(--acc);font-family:'Space Mono',monospace}
 .togrow{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+
+/* TBG 19.12: tap targets >= 44px */
+.gopro{min-height:44px;min-width:44px;padding:0 14px!important;display:inline-flex;align-items:center;justify-content:center}
+button[onclick^="toggleSettings"],button[onclick^="showSummary"]{min-height:44px;padding:0 6px!important}
+.chip{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gk-foot a{display:inline-flex;align-items:center;min-height:44px}
+input[type=range]{min-height:32px}
 </style>
 <link rel="manifest" href="manifest.json">
+<script>window.TBG_CONFIG={"app": "Halflife", "pkg": "com.tigerbrandsglobal.halflife", "prefix": "tbg_halflife", "review": true, "accent": "#F97316", "bg": "#0D1117", "ink": "#EDF2F7", "ga4": "", "ackUrl": "", "askAfterWins": 3};</script>
+<script src="tbg.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </head>
 <body>
@@ -52,7 +61,7 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
   <div class="eyebrow">HALFLIFE</div>
   <div style="display:flex;gap:8px;align-items:center">
     <button class="gopro hidden" id="goPro" onclick="Billing.openPaywall('header')">GO PRO</button>
-    <button onclick="toggleSettings()" style="background:none;border:none;color:var(--acc);font-size:12px;cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:.08em">SETTINGS</button>
+    <button onclick="toggleSettings()" style="background:none;border:none;color:var(--acc);font-size:13px;cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:.08em">SETTINGS</button>
   </div>
 </div>
 <h1 style="margin:8px 0 14px">In your system<br><span style="color:var(--acc)">right now.</span></h1>
@@ -60,7 +69,7 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
 <!-- SETTINGS -->
 <div class="card hidden" id="settings" style="margin-bottom:12px">
   <div class="eyebrow" style="color:var(--dim);display:flex;justify-content:space-between">YOUR METABOLISM <span class="lock" id="hl-lock">PRO</span></div>
-  <p style="font-size:12.5px;color:var(--mut);line-height:1.5;margin:6px 0">Average is 5h, but the real range is huge: oral contraceptives ≈ +50%, pregnancy ≈ 2×, slow metabolizers up to 9h+. Generic curves are wrong by hours.</p>
+  <p style="font-size:13px;color:var(--mut);line-height:1.5;margin:6px 0">Average is 5h, but the real range is huge: oral contraceptives ≈ +50%, pregnancy ≈ 2×, slow metabolizers up to 9h+. Generic curves are wrong by hours.</p>
   <select id="hl" onchange="setHL(this.value)">
     <option value="3.5">3.5h — fast metabolizer</option>
     <option value="5" selected>5h — average adult</option>
@@ -70,7 +79,7 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
   <label>Bedtime</label>
   <input type="time" id="bed" value="23:00" onchange="setBed(this.value)">
   <div class="togrow">
-    <div><b style="font-size:13px">Last-cup cutoff reminder</b><div style="font-size:11px;color:var(--mut)">Ping me when it's my cutoff time <span class="lock" id="rem-lock">PRO</span></div></div>
+    <div><b style="font-size:13px">Last-cup cutoff reminder</b><div style="font-size:13px;color:var(--mut)">Ping me when it's my cutoff time <span class="lock" id="rem-lock">PRO</span></div></div>
     <input type="checkbox" id="remind" style="width:auto" onchange="toggleRemind(this.checked)">
   </div>
 </div>
@@ -78,13 +87,13 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
 <div class="card" style="text-align:center">
   <div class="eyebrow" style="color:var(--mut)">ACTIVE CAFFEINE</div>
   <div class="odo" style="margin-top:8px" id="current">0<span style="font-size:22px;color:var(--mut)">mg</span></div>
-  <div class="mono" style="font-size:12px;margin-top:8px" id="bedline"></div>
+  <div class="mono" style="font-size:13px;margin-top:8px" id="bedline"></div>
 </div>
 
 <div class="card" style="margin-top:10px">
   <div class="eyebrow" style="color:var(--dim)">TODAY'S CURVE · MIDNIGHT TO MIDNIGHT</div>
   <div class="curve" id="curve"></div>
-  <div style="display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:9px;color:var(--dim);margin-top:4px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <div style="display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:13px;color:var(--dim);margin-top:4px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
 </div>
 
 <div class="card" style="margin-top:10px">
@@ -112,7 +121,7 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
   <div id="loglist"></div>
 </div>
 
-<p style="color:var(--dim);font-size:11px;margin-top:16px;text-align:center;line-height:1.5">Estimates based on published half-life ranges. Informational only, not medical advice.</p>
+<p style="color:var(--dim);font-size:13px;margin-top:16px;text-align:center;line-height:1.5">Estimates based on published half-life ranges. Informational only, not medical advice.</p>
 
 </div>
 <script>
@@ -135,7 +144,7 @@ function setHL(v){if(!isPro()){Billing.openPaywall('metabolism');document.getEle
 function setBed(v){bedtime=v;store.set('bedtime',bedtime);render()}
 function toggleRemind(on){if(!isPro()){document.getElementById('remind').checked=false;Billing.openPaywall('reminder');return}remind=on;store.set('remind',on);if(on&&'Notification'in window)Notification.requestPermission();toast(on?'CUTOFF REMINDER ON':'REMINDER OFF')}
 function levelAt(ts){const hl=effHL();return drinks.reduce((s,d)=>{const h=(ts-d.t)/3600000;return h<0?s:s+d.mg*Math.pow(0.5,h/hl)},0)}
-function logDrink(name,mg){drinks.push({name,mg,t:Date.now()});drinks=drinks.filter(d=>Date.now()-d.t<48*3600000);store.set('drinks',drinks);render();toast('+'+mg+'mg · '+name.toUpperCase())}
+function logDrink(name,mg){drinks.push({name,mg,t:Date.now()});drinks=drinks.filter(d=>Date.now()-d.t<48*3600000);store.set('drinks',drinks);render();toast('+'+mg+'mg · '+name.toUpperCase());if(window.TBG)TBG.primary('drink_logged',{mg:mg})}
 function customDrink(){const mg=parseInt(prompt('Caffeine (mg):'));if(mg&&mg>0)logDrink('Custom',mg)}
 function render(){
   const now=Date.now();
