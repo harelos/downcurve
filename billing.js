@@ -1,6 +1,8 @@
-// Halflife — Play Billing (Digital Goods API) + paywall. Generated. Loaded after the app.
+// Halflife — Play Billing (Digital Goods API) + paywall. Loaded after the app.
+// 3.0 (19.12.2026): Google Play sells one product, pro_yearly (7-day trial); $14.99 is only the
+// fallback label: the installed app shows the price Play returns (getDetails).
 (function(){'use strict';
-const CFG={"key": "dc_ent", "event": "halflife-pro-changed", "app": "Halflife", "accent": "#F97316", "bg": "#0D1117", "p1": "#141B24", "line": "#28323F", "ink": "#EDF2F7", "mut": "#8B98A8", "title": "Tune it to your body", "sub": "Your caffeine, your metabolism, your bedtime.", "benefits": ["<b>Personal metabolism</b> — set your real half-life (contraceptives, pregnancy, slow metabolizer)", "Last-cup cutoff reminder before bed", "Custom drinks + home-screen widget"], "plans": [{"key": "pro_yearly", "name": "Annual", "price": "$6.99", "per": "/yr", "tag": "Cancel anytime", "hero": true}, {"key": "pro_lifetime", "name": "Lifetime", "price": "$4.99", "per": " once", "tag": "One coffee, keep forever", "hero": false, "optional": true}, {"key": "sleepsync_addon", "name": "Sleep Sync", "price": "$2.99", "per": " add-on", "tag": "Overlay caffeine vs your sleep", "hero": false, "optional": true}], "grants": {"pro_lifetime": "pro", "pro_yearly": "pro", "sleepsync_addon": "pro"}};
+const CFG={"key": "dc_ent", "event": "halflife-pro-changed", "app": "Halflife", "accent": "#38BDF8", "bg": "#0B0F14", "p1": "#10161E", "line": "#1F2A37", "ink": "#E8EEF5", "mut": "#94A3B8", "title": "Halflife Pro", "sub": "Free forever: unlimited logging, the 5-hour curve and your sleep cutoff. Pro fits it to your body.", "benefits": ["<b>Personal half-life</b>: fast to slow metabolizer, 3.5 to 7 hours", "<b>Sleep Correlation Insights</b>: 1-tap morning check-in, bedtime caffeine vs your sleep over 14 nights", "<b>Last safe coffee reminder</b>: a ping 30 minutes before your cutoff", "<b>My Drinks</b> as 1-tap buttons + <b>30-day caffeine history</b>"], "plans": [{"key": "pro_yearly", "name": "Pro Yearly", "price": "$14.99", "per": "/yr", "tag": "Cancel anytime in Google Play", "hero": true}], "grants": {"pro_yearly": "pro"}};
 // --- shared body v2 (19.12.2026) ---
 // v2 fixes: shows only plans Google Play actually sells (getDetails), so a missing
 // lifetime/add-on is never preselected ("Could not start checkout"); Pro follows the
@@ -52,7 +54,7 @@ const css='.pw-ov{position:fixed;inset:0;z-index:400;background:rgba(5,4,3,.74);
 '.pw-sub{font-size:14px;color:'+CFG.mut+';line-height:1.5;margin-top:6px}'+
 '.pw-b{list-style:none;margin:16px 0 10px;padding:0;display:flex;flex-direction:column;gap:9px}'+
 '.pw-b li{position:relative;padding-left:24px;font-size:14px;line-height:1.45}'+
-'.pw-b li::before{content:"";position:absolute;left:2px;top:5px;width:12px;height:7px;border-left:2.5px solid #4FB477;border-bottom:2.5px solid #4FB477;transform:rotate(-45deg)}'+
+'.pw-b li::before{content:"";position:absolute;left:2px;top:5px;width:12px;height:7px;border-left:2.5px solid #10B981;border-bottom:2.5px solid #10B981;transform:rotate(-45deg)}'+
 '.pw-b b{color:'+CFG.accent+'}'+
 '.pw-trust{font-size:13px;color:'+CFG.mut+';border-top:1px solid '+CFG.line+';border-bottom:1px solid '+CFG.line+';padding:10px 0;margin-bottom:14px;text-align:center}'+
 '.pw-plans{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}'+

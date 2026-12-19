@@ -3,172 +3,411 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0D1117">
+<meta name="theme-color" content="#0B0F14">
 <title>Halflife — Caffeine & Sleep</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!-- Halflife 3.0 (19.12.2026): live 24-hour caffeine decay curve, bedtime verdict, last safe cup,
+     1-tap drinks with Now / -1h / -2h, Pro (pro_yearly) = personal half-life, sleep check-in insights,
+     cutoff reminder, My Drinks + 30-day history. System fonts only (works offline, no font request). -->
 <style>
-:root{--bg:#0D1117;--p1:#141B24;--p2:#1B2430;--line:#28323F;--ink:#EDF2F7;--mut:#8B98A8;--dim:#5A6675;--acc:#F97316;--ok:#4FB477}
+:root{--bg:#0B0F14;--p1:#10161E;--p2:#161E29;--line:#1F2A37;--ink:#E8EEF5;--mut:#94A3B8;--cy:#38BDF8;--in:#6366F1;--in2:#A5B4FC;--em:#10B981;--em2:#34D399;--am:#FBBF24}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh;min-height:100dvh}
-.wrap{max-width:440px;margin:0 auto;padding:24px 20px 44px}
-.mono{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums}
-.eyebrow{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
-h1{font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.08}
-.card{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:18px}
-.btn{display:block;width:100%;padding:14px;border:none;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer}
-.btn:active{transform:scale(.98)}
-.btn-acc{background:var(--acc);color:#0D1117}
-.odo{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums;font-size:52px;font-weight:700;color:var(--acc);letter-spacing:-.03em;line-height:1}
-.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-.chip{padding:12px 6px;background:var(--p2);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:center}
-.chip:active{border-color:var(--acc)}
-.chip b{display:block;font-size:13px}
-.chip span{font-family:'Space Mono',monospace;font-size:13px;color:var(--dim)}
-.curve{display:flex;align-items:flex-end;gap:2px;height:80px;margin-top:12px}
-.cb{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px;opacity:.9}
-.cb.past{opacity:.3}
-.cb.safe{background:var(--ok)}
-.log{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
-.log:last-child{border:none}
-.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--p2);border:1px solid var(--acc);color:var(--acc);padding:10px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;z-index:200}
+html{background:var(--bg)}
+body{background:radial-gradient(120% 55% at 50% -12%,rgba(56,189,248,.11),rgba(11,15,20,0) 62%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:460px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.24em;color:var(--mut)}
+.brand svg{flex:none}
+.pro-badge{font-size:13px;letter-spacing:.08em;color:var(--bg);background:var(--cy);border-radius:999px;padding:2px 8px}
+.bed-btn{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(99,102,241,.5);background:rgba(99,102,241,.13);color:var(--in2);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.bed-btn b{color:#E0E7FF}
+.verdict{margin:14px 0 10px;font-size:27px;line-height:1.17;font-weight:750;letter-spacing:-.022em}
+.verdict .v-mg{color:var(--cy);text-shadow:0 0 22px rgba(56,189,248,.5)}
+.verdict .ok{color:var(--em2)}
+.verdict .bad{color:var(--am)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 13px;border-radius:999px;font-size:14px;font-weight:700;border:1px solid}
+.pill.ok{color:var(--em2);border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.13);box-shadow:0 0 18px -6px rgba(16,185,129,.7)}
+.pill.warn{color:var(--am);border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.10)}
+.pill.now{color:var(--cy);border-color:rgba(56,189,248,.38);background:rgba(56,189,248,.08)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.chart-card{background:linear-gradient(180deg,#0F1620,#0C1218);border:1px solid var(--line);border-radius:18px;padding:8px 4px 8px;box-shadow:0 26px 60px -32px rgba(56,189,248,.45)}
+#chartBox{width:100%;position:relative}
+#chart{display:block;width:100%;height:236px}
+#chart text{font-family:inherit;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 10px 0;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.why{font-size:13px;color:var(--mut);line-height:1.45;padding:6px 10px 2px}
+.when{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:center;margin:16px 0 8px}
+.when>span{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--mut);padding-right:6px}
+.when button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--p1);color:var(--ink);font-size:15px;font-weight:650}
+.when button[aria-pressed="true"]{border-color:var(--cy);color:var(--cy);background:rgba(56,189,248,.11)}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.preset{min-height:66px;border-radius:14px;border:1px solid var(--line);background:var(--p1);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;transition:transform .08s,border-color .15s}
+.preset b{font-size:14px;font-weight:650;line-height:1.15;text-align:center}
+.preset span{font-size:13px;color:var(--cy);font-weight:600}
+.preset:active{transform:scale(.97);border-color:var(--cy)}
+.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;border:1px dashed #334155;background:transparent;color:var(--mut);font-size:14px;font-weight:600}
+.chip.my{border-style:solid;border-color:var(--line);color:var(--ink);background:var(--p1)}
+.chip.my span{color:var(--cy);margin-left:6px;font-weight:600}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.drink{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:1px solid var(--line);font-size:15px}
+.drink:last-child{border-bottom:none}
+.drink .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drink .meta{font-size:14px;color:var(--mut)}
+.drink .meta b{color:var(--cy);font-weight:650}
+.x{width:44px;height:44px;flex:none;border:none;background:none;color:var(--mut);font-size:22px;line-height:1;border-radius:10px}
+.feature{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;text-align:left;padding:12px 14px;margin-top:10px;border-radius:16px;border:1px solid var(--line);background:var(--p1);color:var(--ink)}
+.feature .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.feature .tx{flex:1;min-width:0}
+.feature b{display:block;font-size:15px;font-weight:650}
+.feature small{display:block;font-size:13px;color:var(--mut);margin-top:2px;line-height:1.38}
+.feature .tag{flex:none;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--cy);border:1px solid rgba(56,189,248,.42);border-radius:999px;padding:3px 9px}
+.feature .tag.on{color:var(--bg);background:var(--em);border-color:var(--em)}
+.feature .tag.off{color:var(--mut);border-color:#334155}
+.feature[aria-expanded="true"]{border-color:rgba(56,189,248,.45)}
+.ins h4{font-size:15px;margin:14px 0 6px}
+.ins p{font-size:14px;color:var(--mut);line-height:1.5}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.duo div{background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.duo b{display:block;font-size:24px;font-weight:750}
+.duo span{font-size:13px;color:var(--mut)}
+.ins svg{display:block;width:100%;margin-top:8px}
+.ins svg text{font-family:inherit;font-size:13px}
+.scores{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.scores button{min-height:58px;border-radius:12px;border:1px solid var(--line);background:var(--p2);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;font-weight:750}
+.scores button span{font-size:13px;font-weight:600;color:var(--mut)}
+.scores button:active{border-color:var(--in)}
+.disc{font-size:13px;color:var(--mut);text-align:center;margin-top:20px;line-height:1.5}
 .hidden{display:none!important}
-input,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:15px;outline:none}
-label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:500}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
-.stat b{font-family:'Space Mono',monospace;font-size:19px;display:block}
-.stat span{font-size:13px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;font-family:'Space Mono',monospace}
-.gopro{background:none;border:1px solid var(--acc);color:var(--acc);font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.08em;padding:5px 10px;border-radius:20px;cursor:pointer}
-.lock{font-size:13px;color:var(--acc);font-family:'Space Mono',monospace}
-.togrow{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
-
-/* TBG 19.12: tap targets >= 44px */
-.gopro{min-height:44px;min-width:44px;padding:0 14px!important;display:inline-flex;align-items:center;justify-content:center}
-button[onclick^="toggleSettings"],button[onclick^="showSummary"]{min-height:44px;padding:0 6px!important}
-.chip{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.gk-foot a{display:inline-flex;align-items:center;min-height:44px}
-input[type=range]{min-height:32px}
+.sheet-ov{position:fixed;inset:0;z-index:300;background:rgba(3,6,10,.72);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s}
+.sheet-ov.open{opacity:1;pointer-events:auto}
+.sheet{position:relative;width:100%;max-width:460px;max-height:92%;overflow-y:auto;background:#0E141C;border-top:1px solid rgba(56,189,248,.3);border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:20px;font-weight:750;letter-spacing:-.01em;padding-right:44px}
+.sheet p{font-size:14px;color:var(--mut);line-height:1.5;margin-top:6px}
+.sheet label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+.sheet input[type=time],.sheet input[type=number],.sheet input[type=text]{width:100%;min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;color:var(--ink);font:inherit;font-size:16px;outline:none;color-scheme:dark}
+.sheet input:focus{border-color:var(--cy)}
+.sheet .sx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mut);font-size:22px}
+.btn{display:block;width:100%;min-height:50px;margin-top:16px;border:none;border-radius:13px;background:var(--cy);color:var(--bg);font-size:16px;font-weight:800}
+.chk{display:flex!important;align-items:center;gap:10px;min-height:44px;color:var(--ink)!important;font-size:15px!important}
+.chk input{width:22px;height:22px;accent-color:var(--cy)}
+.hl-val{display:flex;align-items:baseline;gap:10px;margin-top:16px}
+.hl-val b{font-size:40px;font-weight:800;color:var(--cy);text-shadow:0 0 18px rgba(56,189,248,.45)}
+.hl-val span{font-size:16px;font-weight:700;color:var(--in2)}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--cy);margin-top:6px}
+.hl-scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.hl-prev{margin-top:14px;padding:12px;border-radius:12px;background:var(--p2);border:1px solid var(--line);font-size:15px;font-weight:650}
+.mylist .drink{font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:500;display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);background:#131B25;border:1px solid rgba(56,189,248,.5);color:var(--ink);padding:4px 6px 4px 16px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 14px 40px -10px rgba(0,0,0,.7);white-space:nowrap}
+.toast span{overflow:hidden;text-overflow:ellipsis;padding:10px 0}
+.toast button{min-height:44px;min-width:44px;padding:0 12px;border:none;background:none;color:var(--cy);font-weight:800}
 </style>
 <link rel="manifest" href="manifest.json">
-<script>window.TBG_CONFIG={"app": "Halflife", "pkg": "com.tigerbrandsglobal.halflife", "prefix": "tbg_halflife", "review": true, "accent": "#F97316", "bg": "#0D1117", "ink": "#EDF2F7", "ga4": "", "ackUrl": "", "askAfterWins": 3};</script>
+<script>window.TBG_CONFIG={"app": "Halflife", "pkg": "com.tigerbrandsglobal.halflife", "prefix": "tbg_halflife", "review": true, "accent": "#38BDF8", "bg": "#0B0F14", "ink": "#E8EEF5", "ga4": "", "ackUrl": "", "askAfterWins": 3};</script>
 <script src="tbg.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </head>
 <body>
 <div class="wrap">
 
-<div style="display:flex;justify-content:space-between;align-items:center">
-  <div class="eyebrow">HALFLIFE</div>
-  <div style="display:flex;gap:8px;align-items:center">
-    <button class="gopro hidden" id="goPro" onclick="Billing.openPaywall('header')">GO PRO</button>
-    <button onclick="toggleSettings()" style="background:none;border:none;color:var(--acc);font-size:13px;cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:.08em">SETTINGS</button>
+<header class="top">
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c4 0 5 13 10 13s6-9 10-9" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/></svg>HALFLIFE<span class="pro-badge hidden" id="proBadge">PRO</span></div>
+  <button class="bed-btn" id="bedBtn" onclick="openBed()" aria-label="Change bedtime"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#A5B4FC"/></svg>Bed <b id="bedLbl">11:00 PM</b></button>
+</header>
+
+<h1 class="verdict" id="verdict" aria-live="polite"></h1>
+<div class="pills">
+  <span class="pill ok" id="safePill"><span class="dot"></span><span id="safeTxt"></span></span>
+</div>
+
+<div class="chart-card">
+  <div id="chartBox"><svg id="chart" role="img" aria-label="Caffeine curve"></svg></div>
+  <div class="legend">
+    <span><i style="background:#38BDF8"></i>Caffeine in you</span>
+    <span><i style="background:#6366F1"></i>Bedtime</span>
+    <span><i style="background:#10B981"></i>Sleep-safe &lt; 50mg</span>
   </div>
-</div>
-<h1 style="margin:8px 0 14px">In your system<br><span style="color:var(--acc)">right now.</span></h1>
-
-<!-- SETTINGS -->
-<div class="card hidden" id="settings" style="margin-bottom:12px">
-  <div class="eyebrow" style="color:var(--dim);display:flex;justify-content:space-between">YOUR METABOLISM <span class="lock" id="hl-lock">PRO</span></div>
-  <p style="font-size:13px;color:var(--mut);line-height:1.5;margin:6px 0">Average is 5h, but the real range is huge: oral contraceptives ≈ +50%, pregnancy ≈ 2×, slow metabolizers up to 9h+. Generic curves are wrong by hours.</p>
-  <select id="hl" onchange="setHL(this.value)">
-    <option value="3.5">3.5h — fast metabolizer</option>
-    <option value="5" selected>5h — average adult</option>
-    <option value="7.5">7.5h — slow / on oral contraceptives</option>
-    <option value="10">10h — pregnancy / very slow</option>
-  </select>
-  <label>Bedtime</label>
-  <input type="time" id="bed" value="23:00" onchange="setBed(this.value)">
-  <div class="togrow">
-    <div><b style="font-size:13px">Last-cup cutoff reminder</b><div style="font-size:13px;color:var(--mut)">Ping me when it's my cutoff time <span class="lock" id="rem-lock">PRO</span></div></div>
-    <input type="checkbox" id="remind" style="width:auto" onchange="toggleRemind(this.checked)">
-  </div>
+  <div class="why" id="why"></div>
 </div>
 
-<div class="card" style="text-align:center">
-  <div class="eyebrow" style="color:var(--mut)">ACTIVE CAFFEINE</div>
-  <div class="odo" style="margin-top:8px" id="current">0<span style="font-size:22px;color:var(--mut)">mg</span></div>
-  <div class="mono" style="font-size:13px;margin-top:8px" id="bedline"></div>
+<div class="when" role="group" aria-label="When did you drink it?">
+  <span>WHEN</span>
+  <button data-off="0" aria-pressed="true" onclick="setOffset(0)">Now</button>
+  <button data-off="1" aria-pressed="false" onclick="setOffset(1)">−1h</button>
+  <button data-off="2" aria-pressed="false" onclick="setOffset(2)">−2h</button>
+</div>
+<div class="presets" id="presets"></div>
+<div class="more" id="more"></div>
+
+<section class="card hidden" id="checkin"></section>
+
+<section class="card hidden" id="todayCard">
+  <div class="row"><div class="eyebrow">Today</div><div class="eyebrow" id="todayTotal" style="color:var(--cy)"></div></div>
+  <div id="todayList" style="margin-top:4px"></div>
+</section>
+
+<button class="feature" id="fInsights" onclick="tapInsights()" aria-expanded="false">
+  <span class="ic" style="background:rgba(99,102,241,.16)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" stroke="#A5B4FC" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>
+  <span class="tx"><b>Sleep Correlation Insights</b><small id="fInsightsSub">Does caffeine cost you sleep? Bedtime mg vs your sleep score, 14 nights</small></span>
+  <span class="tag" id="fInsightsTag">PRO</span>
+</button>
+<section class="card ins hidden" id="insights"></section>
+
+<button class="feature" id="fReminder" onclick="tapReminder()">
+  <span class="ic" style="background:rgba(16,185,129,.14)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" stroke="#34D399" stroke-width="2.1" fill="none" stroke-linejoin="round"/></svg></span>
+  <span class="tx"><b>Cutoff Reminder</b><small id="fReminderSub">A ping 30 minutes before your last safe coffee</small></span>
+  <span class="tag" id="fReminderTag">PRO</span>
+</button>
+
+<button class="feature" id="fHalflife" onclick="tapHalflife()">
+  <span class="ic" style="background:rgba(56,189,248,.13)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="#38BDF8" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="#38BDF8" stroke-width="2.2"/></svg></span>
+  <span class="tx"><b id="fHalflifeTitle">Your half-life: 5 h · Average</b><small id="fHalflifeSub">Fast or slow metabolizer? Calibrate 3.5–7 h</small></span>
+  <span class="tag" id="fHalflifeTag">PRO</span>
+</button>
+
+<p class="disc">Estimates from the standard caffeine half-life formula. Informational only, not medical advice.</p>
 </div>
 
-<div class="card" style="margin-top:10px">
-  <div class="eyebrow" style="color:var(--dim)">TODAY'S CURVE · MIDNIGHT TO MIDNIGHT</div>
-  <div class="curve" id="curve"></div>
-  <div style="display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:13px;color:var(--dim);margin-top:4px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-</div>
+<div class="sheet-ov" id="sheetOv"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
 
-<div class="card" style="margin-top:10px">
-  <div class="eyebrow" style="color:var(--dim)">LOG A DRINK — TAP ONE</div>
-  <div class="chips">
-    <div class="chip" onclick="logDrink('Espresso',63)"><b>Espresso</b><span>63mg</span></div>
-    <div class="chip" onclick="logDrink('Coffee',95)"><b>Coffee</b><span>95mg</span></div>
-    <div class="chip" onclick="logDrink('Cold brew',200)"><b>Cold brew</b><span>200mg</span></div>
-    <div class="chip" onclick="logDrink('Black tea',47)"><b>Black tea</b><span>47mg</span></div>
-    <div class="chip" onclick="logDrink('Green tea',28)"><b>Green tea</b><span>28mg</span></div>
-    <div class="chip" onclick="logDrink('Matcha',70)"><b>Matcha</b><span>70mg</span></div>
-    <div class="chip" onclick="logDrink('Energy drink',160)"><b>Energy</b><span>160mg</span></div>
-    <div class="chip" onclick="logDrink('Cola',34)"><b>Cola</b><span>34mg</span></div>
-    <div class="chip" onclick="customDrink()"><b>Custom</b><span>any mg</span></div>
-  </div>
-</div>
-
-<div class="row2" style="margin-top:10px">
-  <div class="stat"><b style="color:var(--acc)" id="st-total">0mg</b><span>consumed today</span></div>
-  <div class="stat"><b style="color:var(--ok)" id="st-cutoff">—</b><span>last-cup cutoff</span></div>
-</div>
-
-<div class="card hidden" style="margin-top:10px" id="logcard">
-  <div class="eyebrow" style="color:var(--dim);margin-bottom:2px">TODAY'S DRINKS</div>
-  <div id="loglist"></div>
-</div>
-
-<p style="color:var(--dim);font-size:13px;margin-top:16px;text-align:center;line-height:1.5">Estimates based on published half-life ranges. Informational only, not medical advice.</p>
-
-</div>
 <script>
+'use strict';
+const SAFE=50, TARGET=49.4, CUP=95, HL_FREE=5, HL_MIN=3.5, HL_MAX=7, KEEP_DAYS=35, H=3600000;
+const PRESETS=[['Espresso',63],['Drip Coffee',95],['Cold Brew',200],['Matcha',70],['Energy Drink',160],['Diet Cola',46]];
+const SCORE_WORDS=['Awful','Poor','OK','Good','Great'];
 const store={m:{},get(k,d){try{const v=localStorage.getItem('dc_'+k);return v!==null?JSON.parse(v):d}catch(e){return k in this.m?this.m[k]:d}},set(k,v){try{localStorage.setItem('dc_'+k,JSON.stringify(v))}catch(e){this.m[k]=v}}};
-let drinks=store.get('drinks',[]),halflife=store.get('halflife',5),bedtime=store.get('bedtime','23:00'),remind=store.get('remind',false);
-const SAFE=50;
-function isPro(){return window.Billing?Billing.isPro():false}
-function effHL(){return isPro()?halflife:5}   // free tier locked to generic 5h
-function init(){document.getElementById('bed').value=bedtime;syncPro();render();setInterval(render,60000)}
-function syncPro(){
-  const pro=isPro();
-  document.getElementById('goPro').classList.toggle('hidden',pro);
-  document.getElementById('hl-lock').classList.toggle('hidden',pro);
-  document.getElementById('rem-lock').classList.toggle('hidden',pro);
-  const sel=document.getElementById('hl');sel.value=String(pro?halflife:5);sel.disabled=!pro;sel.style.opacity=pro?1:.55;
-  document.getElementById('remind').checked=pro&&remind;
-}
-function toggleSettings(){document.getElementById('settings').classList.toggle('hidden')}
-function setHL(v){if(!isPro()){Billing.openPaywall('metabolism');document.getElementById('hl').value='5';return}halflife=parseFloat(v);store.set('halflife',halflife);render()}
-function setBed(v){bedtime=v;store.set('bedtime',bedtime);render()}
-function toggleRemind(on){if(!isPro()){document.getElementById('remind').checked=false;Billing.openPaywall('reminder');return}remind=on;store.set('remind',on);if(on&&'Notification'in window)Notification.requestPermission();toast(on?'CUTOFF REMINDER ON':'REMINDER OFF')}
-function levelAt(ts){const hl=effHL();return drinks.reduce((s,d)=>{const h=(ts-d.t)/3600000;return h<0?s:s+d.mg*Math.pow(0.5,h/hl)},0)}
-function logDrink(name,mg){drinks.push({name,mg,t:Date.now()});drinks=drinks.filter(d=>Date.now()-d.t<48*3600000);store.set('drinks',drinks);render();toast('+'+mg+'mg · '+name.toUpperCase());if(window.TBG)TBG.primary('drink_logged',{mg:mg})}
-function customDrink(){const mg=parseInt(prompt('Caffeine (mg):'));if(mg&&mg>0)logDrink('Custom',mg)}
+function clampHL(v){v=parseFloat(v);if(!isFinite(v))return HL_FREE;return Math.min(HL_MAX,Math.max(HL_MIN,Math.round(v*2)/2))}
+let drinks=(store.get('drinks',[])||[]).filter(d=>d&&isFinite(d.t)&&d.mg>0).sort((a,b)=>a.t-b.t);
+let halflife=clampHL(store.get('halflife',HL_FREE));
+let bedtime=/^\d{1,2}:\d{2}$/.test(store.get('bedtime','23:00'))?store.get('bedtime','23:00'):'23:00';
+let remind=!!store.get('remind',false);
+let myDrinks=store.get('mydrinks',[])||[];
+let sleepLog=store.get('sleep',[])||[];
+let offsetH=0, insightsOpen=false, remTimer=null;
+
+function isPro(){return !!(window.Billing&&window.Billing.isPro())}
+function effHL(){return isPro()?halflife:HL_FREE}
+function track(n,p){try{if(window.TBG)TBG.track(n,p||{})}catch(e){}}
+function levelAt(ts,hl){hl=hl||effHL();let s=0;for(const d of drinks){const h=(ts-d.t)/H;if(h>=0)s+=d.mg*Math.pow(0.5,h/hl)}return s}
+function dayStart(ts){const d=new Date(ts);d.setHours(0,0,0,0);return d}
+function anchorDay(now){const d=new Date(now);if(d.getHours()<5)d.setDate(d.getDate()-1);d.setHours(0,0,0,0);return d}
+function bedFor(day){const [bh,bm]=bedtime.split(':').map(Number);const b=new Date(day);b.setHours(bh,bm,0,0);if(bh<12)b.setDate(b.getDate()+1);return b.getTime()}
+function tonightBed(now){return bedFor(anchorDay(now))}
+function windowStart(now){const d=anchorDay(now);d.setHours(5,0,0,0);return d.getTime()}
+function dateKey(ts){const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmtT(ts){return new Date(ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+function fmtH(ts){return new Date(ts).toLocaleTimeString(undefined,{hour:'numeric'})}
+function hlType(v){return v<=4?'Fast':v>=6?'Slow':'Average'}
+function hlTxt(v){return (v%1?v.toFixed(1):String(v))+' h'}
+// The latest time ONE regular coffee (95mg) can be drunk and still leave you under 50mg at bedtime.
+function lastSafeCup(now){const bed=tonightBed(now);const E=levelAt(bed);const room=TARGET-E;
+  if(room<=0)return{state:'none',bed,E};
+  const t=bed-effHL()*Math.log2(CUP/room)*H;return{state:t>now?'future':'past',t,bed,E}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
 function render(){
-  const now=Date.now();
-  document.getElementById('current').innerHTML=Math.round(levelAt(now))+'<span style="font-size:22px;color:var(--mut)">mg</span>';
-  const [bh,bm]=bedtime.split(':').map(Number);const bed=new Date();bed.setHours(bh,bm,0,0);if(bed.getTime()<now)bed.setDate(bed.getDate()+1);
-  const atBed=Math.round(levelAt(bed.getTime()));
-  const bl=document.getElementById('bedline');
-  bl.textContent='AT BEDTIME ('+bedtime+'): '+atBed+'mg '+(atBed<=SAFE?'· SLEEP-SAFE ✓':'· MAY DISRUPT SLEEP');
-  bl.style.color=atBed<=SAFE?'var(--ok)':'var(--acc)';
-  const c=document.getElementById('curve');c.innerHTML='';const dayStart=new Date();dayStart.setHours(0,0,0,0);let maxV=100;const vals=[];
-  for(let i=0;i<48;i++){const ts=dayStart.getTime()+i*1800000;const v=levelAt(ts);vals.push({ts,v});if(v>maxV)maxV=v}
-  vals.forEach(({ts,v})=>{const b=document.createElement('div');b.className='cb';b.style.height=Math.max(1,(v/maxV)*100)+'%';if(ts<now-1800000)b.classList.add('past');if(v<=SAFE&&v>0)b.classList.add('safe');c.appendChild(b)});
-  const todayKey=new Date().toISOString().slice(0,10);
-  const total=drinks.filter(d=>new Date(d.t).toISOString().slice(0,10)===todayKey).reduce((a,d)=>a+d.mg,0);
-  document.getElementById('st-total').textContent=total+'mg';
-  const room=SAFE-levelAt(bed.getTime());const cut=document.getElementById('st-cutoff');
-  if(room>=95)cut.textContent='anytime';else if(room<=0)cut.textContent='already past';
-  else{const hrs=effHL()*Math.log2(95/room);const ct=new Date(bed.getTime()-hrs*3600000);cut.textContent=ct.getTime()<now?'already past':ct.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
-  const lc=document.getElementById('logcard');const todays=drinks.filter(d=>new Date(d.t).toISOString().slice(0,10)===todayKey).slice().reverse();
-  if(todays.length){lc.classList.remove('hidden');document.getElementById('loglist').innerHTML=todays.map(d=>`<div class="log"><span>${d.name}</span><span class="mono" style="color:var(--mut)">${d.mg}mg · ${new Date(d.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></div>`).join('')}else lc.classList.add('hidden');
+  const now=Date.now();const s=lastSafeCup(now);const mgBed=Math.round(s.E);const clear=mgBed<SAFE;
+  const vtxt=mgBed+'mg at '+fmtT(s.bed)+' — '+(clear?'Clear for sleep':'Likely to hurt deep sleep');
+  document.getElementById('verdict').innerHTML='<span class="v-mg">'+mgBed+'mg</span> at '+fmtT(s.bed)+' — <span class="'+(clear?'ok':'bad')+'">'+(clear?'Clear for sleep':'Likely to hurt deep sleep')+'</span>';
+  const pill=document.getElementById('safePill'),st=document.getElementById('safeTxt');
+  if(s.state==='future'){pill.className='pill ok';st.textContent='Last Safe Cup Today: '+fmtT(s.t)}
+  else if(s.state==='past'){pill.className='pill warn';st.textContent='Last safe cup was '+fmtT(s.t)}
+  else{pill.className='pill warn';st.textContent='No safe cup left today'}
+  document.getElementById('bedLbl').textContent=fmtT(s.bed);
+  document.getElementById('why').textContent='Last safe cup = the latest time one regular coffee (95mg) still leaves you under 50mg at bedtime. Half-life: '+hlTxt(effHL())+(isPro()?' (yours).':' (average adult).');
+  drawChart(now,s,vtxt+'. '+st.textContent);
+  renderToday(now);renderMore();renderPro(now,s);renderCheckin(now);
+  if(insightsOpen)renderInsights(now);
+  scheduleReminder(now,s);
 }
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
-document.addEventListener('halflife-pro-changed',()=>{syncPro();render()});
-init();
+
+function drawChart(now,s,label){
+  const svg=document.getElementById('chart');const W=Math.max(280,Math.round(document.getElementById('chartBox').clientWidth||340));const Hh=236;
+  const L=8,R=36,T=30,B=26,pw=W-L-R,ph=Hh-T-B;
+  const t0=windowStart(now),t1=t0+24*H;
+  const set=new Set();for(let t=t0;t<=t1;t+=5*60000)set.add(t);
+  for(const d of drinks){if(d.t>t0&&d.t<t1){set.add(d.t-1);set.add(d.t)}}set.add(now);
+  const ts=[...set].sort((a,b)=>a-b);const pts=ts.map(t=>[t,levelAt(t)]);
+  const peak=Math.max(...pts.map(p=>p[1]),s.E);const yMax=Math.max(150,Math.ceil(peak*1.18/50)*50);
+  const x=t=>L+(t-t0)/(t1-t0)*pw, y=v=>T+ph-(Math.min(v,yMax)/yMax)*ph;
+  const line=pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+  const area='M'+x(t0).toFixed(1)+' '+y(0).toFixed(1)+line.replace(/^M/,'L')+'L'+x(t1).toFixed(1)+' '+y(0).toFixed(1)+'Z';
+  const xn=x(now),bedX=x(s.bed),wake=Math.min(s.bed+8*H,t1);const mgNow=Math.round(levelAt(now));const mgBed=Math.round(s.E);const clear=mgBed<SAFE;
+  let g='';
+  for(let v=50;v<=yMax;v+=50){g+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="#1B2533" stroke-width="1"/>'+
+    '<text x="'+(L+pw+6)+'" y="'+(y(v)+4.5).toFixed(1)+'" fill="'+(v===SAFE?'#34D399':'#94A3B8')+'"'+(v===SAFE?' font-weight="800"':'')+'>'+v+'</text>'}
+  g+='<text x="'+(L+pw+6)+'" y="'+(T-12)+'" fill="#94A3B8">mg</text>';
+  // bedtime zone (indigo) and sleep-safe zone (emerald)
+  if(s.bed<t1&&s.bed>=t0){g+='<rect x="'+bedX.toFixed(1)+'" y="'+T+'" width="'+(x(wake)-bedX).toFixed(1)+'" height="'+ph+'" fill="#6366F1" fill-opacity=".17"/>'+
+    '<line x1="'+bedX.toFixed(1)+'" x2="'+bedX.toFixed(1)+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#6366F1" stroke-width="1.5" stroke-opacity=".8"/>'}
+  g+='<rect x="'+L+'" y="'+y(SAFE).toFixed(1)+'" width="'+pw+'" height="'+(y(0)-y(SAFE)).toFixed(1)+'" fill="#10B981" fill-opacity=".11"/>'+
+    '<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+y(SAFE).toFixed(1)+'" y2="'+y(SAFE).toFixed(1)+'" stroke="#10B981" stroke-width="1.2" stroke-dasharray="4 4" stroke-opacity=".85"/>';
+  // curve: area + glowing line, solid until now, dashed projection after now
+  g+='<path d="'+area+'" fill="url(#hlFill)"/>'+
+    '<path d="'+line+'" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linejoin="round" filter="url(#hlGlow)" clip-path="url(#hlPast)"/>'+
+    '<path d="'+line+'" fill="none" stroke="#38BDF8" stroke-opacity=".78" stroke-width="2.6" stroke-dasharray="7 5" stroke-linejoin="round" filter="url(#hlGlow)" clip-path="url(#hlFut)"/>';
+  for(const d of drinks){if(d.t>=t0&&d.t<t1)g+='<circle cx="'+x(d.t).toFixed(1)+'" cy="'+(y(0)-3).toFixed(1)+'" r="3" fill="#38BDF8"/>'}
+  // x labels at 6 AM, 12 PM, 6 PM, 12 AM
+  const ad=anchorDay(now).getTime();
+  for(const hh of [6,12,18,24]){const t=ad+hh*H;if(t>t0&&t<t1)g+='<text x="'+x(t).toFixed(1)+'" y="'+(Hh-6)+'" fill="#94A3B8" text-anchor="middle">'+fmtH(t)+'</text>'}
+  // now marker
+  const nlx=Math.min(L+pw-34,Math.max(L+34,xn));
+  g+='<line x1="'+xn.toFixed(1)+'" x2="'+xn.toFixed(1)+'" y1="'+(T-4)+'" y2="'+(T+ph)+'" stroke="#E8EEF5" stroke-opacity=".35" stroke-dasharray="2 3"/>'+
+    '<circle cx="'+xn.toFixed(1)+'" cy="'+y(mgNow).toFixed(1)+'" r="10" fill="#38BDF8" fill-opacity=".22"/><circle cx="'+xn.toFixed(1)+'" cy="'+y(mgNow).toFixed(1)+'" r="5" fill="#38BDF8" stroke="#0B0F14" stroke-width="2"/>'+
+    '<text x="'+nlx.toFixed(1)+'" y="'+(T-12)+'" fill="#E8EEF5" font-weight="700" text-anchor="middle">NOW '+mgNow+'mg</text>';
+  // bedtime marker
+  if(s.bed<t1&&s.bed>=t0){const by=y(s.E),col=clear?'#34D399':'#FBBF24';const tooClose=Math.abs(bedX-xn)<70;
+    g+='<circle cx="'+bedX.toFixed(1)+'" cy="'+by.toFixed(1)+'" r="6" fill="'+col+'" stroke="#0B0F14" stroke-width="2"/>'+
+      '<text x="'+(bedX+9).toFixed(1)+'" y="'+Math.max(T+30,by-12).toFixed(1)+'" fill="'+col+'" font-weight="800">'+mgBed+'mg</text>'+
+      (tooClose?'':'<text x="'+(bedX+6).toFixed(1)+'" y="'+(T+15)+'" fill="#A5B4FC" font-weight="700" letter-spacing=".06em">BED</text>')}
+  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.setAttribute('aria-label',label);
+  svg.innerHTML='<defs><linearGradient id="hlFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity=".42"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></linearGradient>'+
+    '<filter id="hlGlow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+    '<clipPath id="hlPast"><rect x="0" y="0" width="'+xn.toFixed(1)+'" height="'+Hh+'"/></clipPath><clipPath id="hlFut"><rect x="'+xn.toFixed(1)+'" y="0" width="'+(W-xn).toFixed(1)+'" height="'+Hh+'"/></clipPath></defs>'+g;
+}
+
+function renderMore(){
+  document.getElementById('presets').innerHTML=PRESETS.map(([n,mg])=>'<button class="preset" data-mg="'+mg+'" onclick="logDrink(\''+n+'\','+mg+')"><b>'+n+'</b><span>'+mg+'mg</span></button>').join('');
+  const pro=isPro();
+  document.getElementById('more').innerHTML=(pro?myDrinks.map((d,i)=>'<button class="chip my" onclick="logMy('+i+')">'+esc(d.name)+'<span>'+d.mg+'mg</span></button>').join(''):'')+
+    '<button class="chip" id="otherBtn" onclick="openCustom()">+ Other amount</button>';
+}
+function setOffset(h){offsetH=h;document.querySelectorAll('.when button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.off===h)))}
+function prune(){const cut=Date.now()-KEEP_DAYS*24*H;drinks=drinks.filter(d=>d.t>cut).sort((a,b)=>a.t-b.t)}
+function logDrink(name,mg){mg=Math.round(+mg);if(!(mg>0&&mg<=2000))return;const off=offsetH;const d={name:String(name).slice(0,24),mg,t:Date.now()-off*H};
+  drinks.push(d);prune();store.set('drinks',drinks);setOffset(0);render();
+  toast('+'+mg+'mg · '+d.name+(off?' at '+fmtT(d.t):''),'Undo',()=>{drinks=drinks.filter(x=>x!==d);store.set('drinks',drinks);render()});
+  if(window.TBG)TBG.primary('drink_logged',{mg:mg,offset_h:off})}
+function logMy(i){const d=myDrinks[i];if(d)logDrink(d.name,d.mg)}
+function removeDrink(i){const d=drinks[i];if(!d)return;drinks.splice(i,1);store.set('drinks',drinks);render();toast('Removed '+d.name,'Undo',()=>{drinks.push(d);prune();store.set('drinks',drinks);render()})}
+function renderToday(now){
+  const t0=windowStart(now),t1=t0+24*H;const list=drinks.map((d,i)=>[d,i]).filter(([d])=>d.t>=t0&&d.t<t1).reverse();
+  const card=document.getElementById('todayCard');card.classList.toggle('hidden',!list.length);
+  document.getElementById('todayTotal').textContent=list.reduce((a,[d])=>a+d.mg,0)+'mg';
+  document.getElementById('todayList').innerHTML=list.map(([d,i])=>'<div class="drink"><span class="nm">'+esc(d.name)+'</span><span class="meta">'+fmtT(d.t)+' · <b>'+d.mg+'mg</b></span><button class="x" aria-label="Remove '+esc(d.name)+'" onclick="removeDrink('+i+')">×</button></div>').join('');
+}
+
+function renderPro(now,s){
+  const pro=isPro();
+  document.getElementById('proBadge').classList.toggle('hidden',!pro);
+  const n=nightsIn(14,now).length;
+  document.getElementById('fInsightsTag').className='tag'+(pro?' off':'');
+  document.getElementById('fInsightsTag').textContent=pro?(insightsOpen?'HIDE':'OPEN'):'PRO';
+  document.getElementById('fInsightsSub').textContent=pro?(n>=5?n+' nights logged · bedtime mg vs your sleep score':n+' of 5 mornings logged · rate your sleep each morning'):'Does caffeine cost you sleep? Bedtime mg vs your sleep score, 14 nights';
+  document.getElementById('fInsights').setAttribute('aria-expanded',String(pro&&insightsOpen));
+  const rt=document.getElementById('fReminderTag'),rs=document.getElementById('fReminderSub');
+  if(!pro){rt.className='tag';rt.textContent='PRO';rs.textContent='A ping 30 minutes before your last safe coffee'}
+  else{rt.className='tag '+(remind?'on':'off');rt.textContent=remind?'ON':'OFF';
+    rs.textContent=!remind?'Tap to get a ping 30 minutes before your last safe coffee':s.state==='future'?(s.t-30*60000>now?'Ping today at '+fmtT(s.t-30*60000)+', 30 min before '+fmtT(s.t):'Your cutoff is '+fmtT(s.t)+', less than 30 min away'):'No ping today: the cutoff has passed'}
+  document.getElementById('fHalflifeTitle').textContent='Your half-life: '+hlTxt(effHL())+' · '+hlType(effHL());
+  document.getElementById('fHalflifeSub').textContent=pro?'Tap to calibrate: fast 3.5 h to slow 7 h':'Fast or slow metabolizer? Calibrate 3.5–7 h';
+  document.getElementById('fHalflifeTag').className='tag'+(pro?' off':'');document.getElementById('fHalflifeTag').textContent=pro?'EDIT':'PRO';
+}
+
+// ---- Pro entry points: the ONLY three places the paywall opens ----
+function tapInsights(){if(!isPro()){Billing.openPaywall('sleep_insights',{title:'See what caffeine does to your sleep',sub:'Rate your sleep each morning in 1 tap. After 5 nights, Halflife shows your sleep score on low vs high caffeine nights.'});return}
+  insightsOpen=!insightsOpen;if(insightsOpen)track('insights_opened',{nights:nightsIn(14,Date.now()).length});render();
+  if(insightsOpen)document.getElementById('insights').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function tapReminder(){if(!isPro()){Billing.openPaywall('cutoff_reminder',{title:'A ping before your last safe coffee',sub:'Halflife reminds you 30 minutes before your cutoff, worked out from what you already drank today.'});return}
+  remind=!remind;store.set('remind',remind);track('cutoff_reminder',{on:remind?1:0});
+  if(remind&&'Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission().then(()=>render())}catch(e){}}
+  if(remind&&'Notification' in window&&Notification.permission==='denied')toast('Notifications are blocked for Halflife in Android settings');
+  else toast(remind?'Cutoff reminder on':'Cutoff reminder off');render()}
+function tapHalflife(){if(!isPro()){Billing.openPaywall('halflife_calibration',{title:'Tune the curve to your body',sub:'Fast or slow metabolizer? Set your real half-life (3.5–7 h) so the bedtime number fits you.'});return}openHL()}
+
+// ---- sheets ----
+function openSheet(html){const s=document.getElementById('sheet');s.innerHTML='<button class="sx" aria-label="Close" onclick="closeSheet()">×</button>'+html;document.getElementById('sheetOv').classList.add('open')}
+function closeSheet(){document.getElementById('sheetOv').classList.remove('open')}
+document.getElementById('sheetOv').addEventListener('click',e=>{if(e.target.id==='sheetOv')closeSheet()});
+function openBed(){openSheet('<h3>Your bedtime</h3><p>Halflife checks how much caffeine is still in you at this time.</p><label for="bedIn">Bedtime</label><input type="time" id="bedIn" value="'+bedtime+'"><button class="btn" onclick="saveBed()">Save</button>')}
+function saveBed(){const v=document.getElementById('bedIn').value;if(/^\d{1,2}:\d{2}$/.test(v)){bedtime=v;store.set('bedtime',v);track('bedtime_set',{h:+v.split(':')[0]})}closeSheet();render()}
+function openHL(){const v=halflife;openSheet('<h3>Your caffeine half-life</h3><p>The average adult clears half the caffeine in about 5 hours. Fast metabolizers take about 3.5 h; slow metabolizers, and many people on oral contraceptives, take 7 h or more.</p>'+
+  '<div class="hl-val"><b id="hlVal">'+hlTxt(v)+'</b><span id="hlType">'+hlType(v)+'</span></div>'+
+  '<input type="range" id="hlRange" min="3.5" max="7" step="0.5" value="'+v+'" aria-label="Half-life in hours" oninput="hlInput(this.value)">'+
+  '<div class="hl-scale"><span>Fast 3.5 h</span><span>Average 5 h</span><span>Slow 7 h</span></div>'+
+  '<div class="hl-prev" id="hlPrev"></div><p>Sleeping badly even on clear nights? Slide toward Slow, then watch your Sleep Insights.</p><button class="btn" onclick="closeSheet()">Done</button>');hlInput(v)}
+function hlInput(v){halflife=clampHL(v);store.set('halflife',halflife);document.getElementById('hlVal').textContent=hlTxt(halflife);document.getElementById('hlType').textContent=hlType(halflife);
+  const s=lastSafeCup(Date.now());const mg=Math.round(s.E);const p=document.getElementById('hlPrev');p.textContent='At '+fmtT(s.bed)+': '+mg+'mg — '+(mg<SAFE?'Clear for sleep':'Likely to hurt deep sleep');p.style.color=mg<SAFE?'#34D399':'#FBBF24';render()}
+function openCustom(){const pro=isPro();
+  openSheet('<h3>Other drink</h3><p>Any drink, any amount. It is logged '+(offsetH?offsetH+' h ago':'now')+'.</p><label for="cName">Name</label><input type="text" id="cName" maxlength="24" placeholder="Green tea" autocomplete="off"><label for="cMg">Caffeine (mg)</label><input type="number" id="cMg" inputmode="numeric" min="1" max="2000" placeholder="28">'+
+  (pro?'<label class="chk"><input type="checkbox" id="cSave" checked> Save to My Drinks (1 tap next time)</label>':'<p>Saving your own drinks as 1-tap buttons is part of Pro.</p>')+
+  '<button class="btn" onclick="saveCustom()">Log it</button>'+
+  (pro&&myDrinks.length?'<label>My Drinks</label><div class="mylist">'+myDrinks.map((d,i)=>'<div class="drink"><span class="nm">'+esc(d.name)+'</span><span class="meta"><b>'+d.mg+'mg</b></span><button class="x" aria-label="Delete '+esc(d.name)+'" onclick="delMy('+i+')">×</button></div>').join('')+'</div>':''))}
+function saveCustom(){const name=(document.getElementById('cName').value||'').trim()||'Custom';const mg=Math.round(+document.getElementById('cMg').value);
+  if(!(mg>0&&mg<=2000)){toast('Enter the caffeine in mg (1–2000)');return}
+  const sv=document.getElementById('cSave');if(isPro()&&sv&&sv.checked&&!myDrinks.some(d=>d.name.toLowerCase()===name.toLowerCase()&&d.mg===mg)){myDrinks.push({name:name.slice(0,24),mg});myDrinks=myDrinks.slice(-12);store.set('mydrinks',myDrinks);track('my_drink_saved',{mg})}
+  closeSheet();logDrink(name,mg)}
+function delMy(i){myDrinks.splice(i,1);store.set('mydrinks',myDrinks);openCustom();render()}
+
+// ---- morning check-in (Pro) + insights ----
+function lastNightBed(now){const d=dayStart(now);d.setDate(d.getDate()-1);return bedFor(d)}
+function renderCheckin(now){const el=document.getElementById('checkin');const hr=new Date(now).getHours();const dk=dateKey(now);
+  const show=isPro()&&hr>=4&&hr<14&&!sleepLog.some(x=>x.d===dk)&&lastNightBed(now)<now;
+  el.classList.toggle('hidden',!show);if(!show)return;const mg=Math.round(levelAt(lastNightBed(now)));
+  el.innerHTML='<div class="eyebrow">Morning check-in</div><h3 style="font-size:19px;margin-top:4px">How did you sleep?</h3><p style="font-size:14px;color:var(--mut);margin-top:2px">Last night: '+mg+'mg at '+fmtT(lastNightBed(now))+'</p>'+
+    '<div class="scores">'+SCORE_WORDS.map((w,i)=>'<button onclick="checkin('+(i+1)+')">'+(i+1)+'<span>'+w+'</span></button>').join('')+'</div>'}
+function checkin(sc){const now=Date.now();const dk=dateKey(now);const mg=Math.round(levelAt(lastNightBed(now)));
+  sleepLog=sleepLog.filter(x=>x.d!==dk).concat({d:dk,s:sc,mg});sleepLog=sleepLog.slice(-90);store.set('sleep',sleepLog);
+  track('sleep_checkin',{score:sc});toast('Saved · sleep '+sc+'/5 after '+mg+'mg');render()}
+function nightsIn(days,now){const c=dayStart(now);c.setDate(c.getDate()-(days-1));const ck=dateKey(c.getTime());return sleepLog.filter(x=>x.d>=ck)}
+function avg(a){return a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0}
+function renderInsights(now){const el=document.getElementById('insights');el.classList.toggle('hidden',!(isPro()&&insightsOpen));if(!(isPro()&&insightsOpen))return;
+  const n=nightsIn(14,now);const W=Math.max(280,Math.round(el.clientWidth-30));let h='<div class="eyebrow">Bedtime caffeine vs your sleep · 14 nights</div>';
+  if(n.length<5){h+='<p style="margin-top:8px">'+n.length+' of 5 mornings logged. Rate your sleep each morning (the card shows up until 2 PM) and your pattern appears here.</p>'}
+  else{const lo=n.filter(x=>x.mg<SAFE),hi=n.filter(x=>x.mg>=SAFE);
+    h+='<div class="duo"><div><b style="color:#34D399">'+(lo.length?avg(lo).toFixed(1):'–')+'</b><span>sleep score, under 50mg<br>'+lo.length+' nights</span></div><div><b style="color:#FBBF24">'+(hi.length?avg(hi).toFixed(1):'–')+'</b><span>sleep score, 50mg or more<br>'+hi.length+' nights</span></div></div>';
+    let msg;if(lo.length>=2&&hi.length>=2){const d=avg(lo)-avg(hi);msg=d>=0.5?'On nights you went to bed with 50mg or more, you rated your sleep '+d.toFixed(1)+' points lower.':d<=-0.5?'So far your sleep was not worse on higher-caffeine nights.':'So far there is no clear difference between low and high caffeine nights.'}
+    else msg=lo.length>=2?'All but '+hi.length+' nights were under 50mg at bedtime. A higher night will show the contrast.':'Most nights were 50mg or more at bedtime. A few clear nights will show the contrast.';
+    h+='<p style="margin-top:10px;color:var(--ink)">'+msg+'</p>'+scatter(n,W)}
+  h+='<h4>30-day caffeine history</h4>'+trend(now,W);el.innerHTML=h}
+function scatter(n,W){const Hh=150,L=26,R=8,T=10,B=24,pw=W-L-R,ph=Hh-T-B;const mx=Math.max(100,Math.ceil(Math.max(...n.map(x=>x.mg))/50)*50);
+  const x=v=>L+v/mx*pw,y=s=>T+ph-(s-1)/4*ph;let g='';
+  for(let s=1;s<=5;s++)g+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+y(s)+'" y2="'+y(s)+'" stroke="#1B2533"/><text x="'+(L-8)+'" y="'+(y(s)+4.5)+'" fill="#94A3B8" text-anchor="end">'+s+'</text>';
+  g+='<rect x="'+L+'" y="'+T+'" width="'+(x(SAFE)-L)+'" height="'+ph+'" fill="#10B981" fill-opacity=".09"/><line x1="'+x(SAFE)+'" x2="'+x(SAFE)+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#10B981" stroke-dasharray="4 4"/>';
+  g+=n.map(p=>'<circle cx="'+x(p.mg).toFixed(1)+'" cy="'+y(p.s).toFixed(1)+'" r="5" fill="'+(p.mg<SAFE?'#34D399':'#FBBF24')+'" fill-opacity=".9"/>').join('');
+  g+='<text x="'+L+'" y="'+(Hh-6)+'" fill="#94A3B8">0mg</text><text x="'+x(SAFE)+'" y="'+(Hh-6)+'" fill="#34D399" text-anchor="middle">50</text><text x="'+(L+pw)+'" y="'+(Hh-6)+'" fill="#94A3B8" text-anchor="end">'+mx+'mg at bedtime</text>';
+  return '<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Sleep score by caffeine at bedtime">'+g+'</svg>'}
+function trend(now,W){const days=[];const today=dayStart(now);
+  for(let i=29;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);const a=d.getTime(),b=new Date(d).setDate(d.getDate()+1);
+    const tot=drinks.filter(x=>x.t>=a&&x.t<b).reduce((s,x)=>s+x.mg,0);days.push({a,tot,bed:tot?Math.round(levelAt(bedFor(d))):null})}
+  const Hh=150,L=4,R=34,T=10,B=24,pw=W-L-R,ph=Hh-T-B;const mx=Math.max(200,Math.ceil(Math.max(...days.map(d=>d.tot))/100)*100);
+  const bw=pw/30,y=v=>T+ph-v/mx*ph;let g='';
+  for(let v=100;v<=mx;v+=100)g+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#1B2533"/><text x="'+(L+pw+5)+'" y="'+(y(v)+4.5)+'" fill="#94A3B8">'+v+'</text>';
+  g+=days.map((d,i)=>d.tot?'<rect class="tb" x="'+(L+i*bw+1.5).toFixed(1)+'" y="'+y(d.tot).toFixed(1)+'" width="'+(bw-3).toFixed(1)+'" height="'+(y(0)-y(d.tot)).toFixed(1)+'" rx="2" fill="#38BDF8" fill-opacity="'+(i===29?'1':'.7')+'"/>':'').join('');
+  g+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+y(SAFE)+'" y2="'+y(SAFE)+'" stroke="#10B981" stroke-dasharray="4 4"/>';
+  g+=days.map((d,i)=>d.bed!==null?'<circle class="bd" cx="'+(L+i*bw+bw/2).toFixed(1)+'" cy="'+y(Math.min(d.bed,mx)).toFixed(1)+'" r="3.2" fill="'+(d.bed<SAFE?'#34D399':'#FBBF24')+'"/>':'').join('');
+  g+='<text x="'+L+'" y="'+(Hh-6)+'" fill="#94A3B8">30 days ago</text><text x="'+(L+pw)+'" y="'+(Hh-6)+'" fill="#94A3B8" text-anchor="end">Today</text>';
+  const act=days.filter(d=>d.tot);const over=act.filter(d=>d.bed>=SAFE).length;const av=act.length?Math.round(act.reduce((s,d)=>s+d.tot,0)/act.length):0;
+  return '<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Caffeine per day, last 30 days">'+g+'</svg><p style="margin-top:6px">'+(act.length?'Average '+av+'mg on the '+act.length+' days you logged · '+over+' nights at 50mg or more at bedtime (dots).':'Log drinks and your daily totals appear here.')+'</p>'}
+
+// ---- cutoff reminder (Pro): 30 min before the last safe cup ----
+// Shown with the service worker. A scheduled notification while the app is fully closed needs
+// Notification Triggers (TimestampTrigger) where Chrome offers it; otherwise it fires while
+// Halflife is open or in the background, and a closed app needs a push server (TBG_CONFIG.pushUrl, empty).
+async function notify(title,body){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(reg&&reg.showNotification)return reg.showNotification(title,{body,tag:'hl-cutoff',icon:'icon-512.png',badge:'icon-512.png'});
+  if('Notification' in window)new Notification(title,{body,tag:'hl-cutoff'})}catch(e){}}
+function scheduleReminder(now,s){clearTimeout(remTimer);remTimer=null;
+  if(!(isPro()&&remind)||!('Notification' in window)||Notification.permission!=='granted'||s.state!=='future')return;
+  const at=s.t-30*60000,dk=dateKey(now);if(store.get('remFired','')===dk+'@'+Math.round(s.t/60000))return;
+  const title='Last safe coffee in 30 min',body='After '+fmtT(s.t)+', a coffee will still be in you at bedtime ('+fmtT(s.bed)+').';
+  const fire=()=>{store.set('remFired',dk+'@'+Math.round(s.t/60000));track('cutoff_reminder_sent',{});notify(title,body)};
+  if(at<=now){fire();return}
+  if(window.TimestampTrigger&&'showTrigger' in Notification.prototype){navigator.serviceWorker.getRegistration().then(r=>{if(r)r.showNotification(title,{body,tag:'hl-cutoff',icon:'icon-512.png',showTrigger:new TimestampTrigger(at)})}).catch(()=>{})}
+  remTimer=setTimeout(fire,Math.min(at-now,2147000000))}
+
+function toast(msg,act,fn){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+  t.innerHTML='<span></span>'+(act?'<button></button>':'');t.firstChild.textContent=msg;if(act){t.lastChild.textContent=act;t.lastChild.onclick=()=>{t.remove();fn()}}
+  document.body.appendChild(t);setTimeout(()=>t.remove(),act?4500:2200)}
+
+let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,120)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+document.addEventListener('halflife-pro-changed',()=>{halflife=clampHL(store.get('halflife',HL_FREE));render()});
+prune();store.set('drinks',drinks);render();setInterval(render,60000);
 </script>
 <script src="billing.js"></script>
 </body>
