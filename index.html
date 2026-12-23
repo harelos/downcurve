@@ -60,6 +60,12 @@ button{font:inherit;cursor:pointer}
 .drink .meta{font-size:14px;color:var(--mut)}
 .drink .meta b{color:var(--cy);font-weight:650}
 .x{width:44px;height:44px;flex:none;border:none;background:none;color:var(--mut);font-size:22px;line-height:1;border-radius:10px}
+.onb h3{font-size:26px;line-height:1.15;letter-spacing:-.02em;max-width:20ch}
+.onb .ob{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.onb .ob button{min-height:60px;border-radius:14px;border:1px solid var(--line);background:var(--p2);color:var(--ink);font-family:inherit;font-size:17px;font-weight:700}
+.onb .ob button:active{border-color:var(--cy)}
+.onb .ob.one{grid-template-columns:1fr}
+.onb .big{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:14px 0 2px;color:#34D399}.onb .big.bad{color:#FBBF24}
 .feature{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;text-align:left;padding:12px 14px;margin-top:10px;border-radius:16px;border:1px solid var(--line);background:var(--p1);color:var(--ink)}
 .feature .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
 .feature .tx{flex:1;min-width:0}
@@ -107,7 +113,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--cy);margin-top:6
 .toast button{min-height:44px;min-width:44px;padding:0 12px;border:none;background:none;color:var(--cy);font-weight:800}
 </style>
 <link rel="manifest" href="manifest.json">
-<script>window.TBG_CONFIG={"app": "Halflife", "pkg": "com.tigerbrandsglobal.halflife", "prefix": "tbg_halflife", "review": true, "accent": "#38BDF8", "bg": "#0B0F14", "ink": "#E8EEF5", "ga4": "", "ackUrl": "", "askAfterWins": 3};</script>
+<script>window.TBG_CONFIG={"app": "Halflife", "pkg": "com.tigerbrandsglobal.halflife", "prefix": "tbg_halflife", "review": true, "accent": "#38BDF8", "bg": "#0B0F14", "ink": "#E8EEF5", "ga4": "", "ackUrl": "https://tbg-billing-ack.tigerbrands-funnel.workers.dev", "askAfterWins": 3};</script>
 <script src="tbg.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </head>
@@ -407,7 +413,19 @@ function toast(msg,act,fn){document.querySelectorAll('.toast').forEach(t=>t.remo
 let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,120)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 document.addEventListener('halflife-pro-changed',()=>{halflife=clampHL(store.get('halflife',HL_FREE));render()});
-prune();store.set('drinks',drinks);render();setInterval(render,60000);
+// ---- first open: two taps, then the answer ----
+const NEW_USER=localStorage.getItem('dc_drinks')===null&&localStorage.getItem('dc_bedtime')===null&&!store.get('onb',false);
+function onb(h){openSheet('<div class="onb">'+h+'</div>')}
+function onbBed(){store.set('onb',true);track('onboarding_started');onb('<h3>When do you want to be asleep?</h3><p>Halflife works backwards from here.</p><div class="ob">'+[['22:00','10:00 PM'],['22:30','10:30 PM'],['23:00','11:00 PM'],['23:30','11:30 PM'],['00:00','Midnight'],['01:00','1:00 AM']].map(b=>'<button data-bed="'+b[0]+'" onclick="onbCup(\''+b[0]+'\')">'+b[1]+'</button>').join('')+'</div>')}
+function onbCup(b){bedtime=b;store.set('bedtime',b);render();const now=Date.now(),h=new Date(now).getHours()+new Date(now).getMinutes()/60;
+  const o=[['No coffee yet',-1]];if(h>=9)o.push(['This morning',8]);if(h>=14)o.push(['After lunch',13]);if(h>=5)o.push(['Just now',0]);
+  onb('<h3>Your last coffee today?</h3><p>One regular cup is about 95mg.</p><div class="ob one">'+o.map(x=>'<button data-cup="'+x[1]+'" onclick="onbDone('+x[1]+')">'+x[0]+'</button>').join('')+'</div>')}
+function onbDone(c){const now=Date.now();if(c>=0){const d=new Date(now);if(c>0)d.setHours(c,0,0,0);drinks.push({name:'Drip Coffee',mg:95,t:Math.min(now,d.getTime())});prune();store.set('drinks',drinks)}
+  store.set('onb',true);track('onboarding_done',{cup:c});render();const s=lastSafeCup(now),mg=Math.round(s.E);
+  onb(s.state==='future'?'<h3>Your last safe cup today</h3><div class="big">'+fmtT(s.t)+'</div><p>A regular coffee after that can still be in you at '+fmtT(s.bed)+'.</p>'
+    :'<h3>Better stop here today</h3><div class="big bad">'+mg+'mg</div><p>That is about how much caffeine is still in you at '+fmtT(s.bed)+'. '+(mg>=SAFE?'That is over the 50mg line, so deep sleep may suffer tonight.':'One more regular cup would take you over the 50mg line.')+'</p>');
+  document.getElementById('sheet').insertAdjacentHTML('beforeend','<button class="btn" id="onbGo" onclick="closeSheet()">Show me the curve</button>')}
+prune();if(!NEW_USER)store.set('drinks',drinks);render();setInterval(render,60000);if(NEW_USER)onbBed();
 </script>
 <script src="billing.js"></script>
 </body>

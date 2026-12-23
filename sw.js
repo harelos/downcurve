@@ -1,12 +1,12 @@
-// Halflife service worker v3 (19.12.2026): Halflife 3.0 (live decay curve). Same rules as v2:
-// - Its own cache name (halflife-v3): several TBG apps share one origin (harelos.github.io),
+// Halflife service worker v4 (23.12.2026, clearer trial, purchase confirmation): Halflife 3.0 (live decay curve). Same rules as v2:
+// - Its own cache name (halflife-v4): several TBG apps share one origin (harelos.github.io),
 //   so this worker never touches another app's cache.
 // - Network first for this app's own files, the cached copy only when offline: an update
 //   reaches existing installs on the next open (the v1 worker served its first copy forever).
 // - On activate: deletes this app's older caches, removes this app's files from the legacy
 //   shared cache (dc-v1), then takes control of open pages (clients.claim).
 // - Never touches localStorage: saved data is not in caches.
-const NAME = 'halflife-v3';
+const NAME = 'halflife-v4';
 const PREFIX = 'halflife-';
 const LEGACY = ["dc-v1"];
 const SCOPE = new URL(self.registration.scope).pathname;
