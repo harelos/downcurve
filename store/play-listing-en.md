@@ -72,7 +72,7 @@ Every screenshot is the real app (this folder) on a 390 × 780 phone screen, wit
 
 ## Before this listing goes live
 
-1. Price: Play sells `pro_yearly` at **$6.99/yr** with a free trial today. The brief's **$14.99/yr, 7-day trial** is a Play Console change (Monetize › Subscriptions › pro_yearly › base plan `yearly`). Existing subscribers keep their price unless they are moved on purpose.
+1. Price: Play sells `pro_yearly` at **$14.99/yr** with a 7-day trial in 174 countries (since 24.12.2026; before that $6.99 and only in the US). Existing subscribers keep their price unless they are moved on purpose.
 2. Upload the new web build (GitHub Pages, branch `tbg/batch-1912`), then these 5 screenshots, title and descriptions.
 3. The Cutoff Reminder fires while Halflife is open or in the background. A reminder while the app is fully closed needs a push server (planned on the Contabo app server once it is public). Check it on a real phone before the listing promises it.
 4. Measure: 173 visitors in ~5 months is too few for a Play store-listing A/B test to reach a result. Swap the listing, then compare installs per visitor month on month.
