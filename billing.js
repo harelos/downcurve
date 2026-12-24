@@ -36,7 +36,7 @@ let ov=document.getElementById('pwOv');if(!ov){ov=document.createElement('div');
 ov.innerHTML='<div class="pw-sheet" role="dialog" aria-modal="true"><button class="pw-x" aria-label="Close" onclick="Billing.closePaywall()">×</button>'+
 '<div class="pw-t">'+T+'</div><div class="pw-sub">'+SUB+'</div>'+
 '<ul class="pw-b">'+CFG.benefits.map(b=>'<li>'+b+'</li>').join('')+'</ul>'+
-'<div class="pw-trust">No account. No ads. Everything stays on your phone.</div>'+
+'<div class="pw-trust">No account. No ads. Your entries stay on your phone.</div>'+
 '<div class="pw-plans" id="pwPlans"></div><div id="pwTl"></div>'+
 '<button class="pw-cta" id="pwCta" onclick="Billing._buy()">Continue</button>'+
 '<div class="pw-risk">Cancel anytime in Google Play</div>'+
